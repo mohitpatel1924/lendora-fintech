@@ -1,11 +1,35 @@
-import { ArrowUpRight, ShieldCheck, Wallet } from "lucide-react";
+import {
+  ArrowUpRight,
+  ShieldCheck,
+  Wallet,
+  Landmark,
+} from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { ThemeToggle } from "@/components/shared/theme-toggle";
+import { ToastPreview } from "@/components/shared/toast-preview";
 
 export default function Home() {
   return (
     <main className="min-h-screen">
+      <header className="border-b border-border">
+        <div className="site-container flex h-20 items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="flex size-10 items-center justify-center rounded-xl bg-primary text-primary-foreground">
+              <Landmark className="size-5" />
+            </div>
+
+            <span className="text-xl font-semibold tracking-tight">
+              Lendora
+            </span>
+          </div>
+
+          <ThemeToggle />
+        </div>
+      </header>
+
       <section className="site-container section-spacing">
         <Badge variant="secondary">
           Lendora Design System
@@ -19,8 +43,8 @@ export default function Home() {
         </h1>
 
         <p className="mt-6 max-w-xl text-lg text-muted-foreground">
-          Explore flexible financing designed around the needs
-          of small business owners.
+          Explore flexible financing designed around the
+          needs of small business owners.
         </p>
 
         <div className="mt-8 flex flex-wrap gap-4">
@@ -58,6 +82,14 @@ export default function Home() {
               Submit your loan requirements in three easy steps.
             </p>
           </Card>
+        </div>
+
+        <div className="mt-12">
+          <h2 className="mb-5 text-xl font-semibold">
+            Notification Preview
+          </h2>
+
+          <ToastPreview />
         </div>
       </section>
     </main>
