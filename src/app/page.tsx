@@ -4,6 +4,7 @@ import { LoanProducts } from "@/components/sections/loan-products";
 import { HowItWorks } from "@/components/sections/how-it-works";
 import { FAQSection } from "@/components/sections/faq-section";
 import { CTASection } from "@/components/sections/cta-section";
+import { EMICalculator } from "@/components/calculator/emi-calculator";
 
 export default function Home() {
   return (
@@ -11,6 +12,7 @@ export default function Home() {
       <HeroSection />
       <BenefitsSection />
       <LoanProducts />
+      <EMICalculator />
       <HowItWorks />
       <FAQSection />
       <CTASection />
