@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 export function CTASection() {
   return (
     <section className="site-container pb-20">
-      <div className="relative isolate overflow-hidden rounded-3xl bg-[#052e24] px-6 py-16 text-white sm:px-12 sm:py-20">
+      <div className="relative isolate overflow-hidden rounded-3xl bg-(--cta-background) px-6 py-16 text-white sm:px-12 sm:py-20">
         <div
           aria-hidden="true"
           className="absolute -right-20 -top-20 -z-10 size-80 rounded-full bg-emerald-400/20 blur-3xl"
@@ -42,7 +42,7 @@ export function CTASection() {
 
           <Button
             size="lg"
-            className="mt-8 h-13 rounded-xl bg-white px-8 text-[#052e24] hover:bg-emerald-50"
+            className="mt-8 h-13 rounded-xl bg-white px-8 text-(color:--cta-background) hover:bg-emerald-50"
             nativeButton={false}
             render={<Link href="/apply" />}
           >

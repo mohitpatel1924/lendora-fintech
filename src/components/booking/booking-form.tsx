@@ -239,6 +239,13 @@ export function BookingForm({
               )(event);
             }}
           >
+            <input
+              {...methods.register("website")}
+              aria-hidden="true"
+              tabIndex={-1}
+              autoComplete="off"
+              className="hidden"
+            />
             <fieldset
               disabled={isProcessing}
               className="min-w-0 border-0 p-0"

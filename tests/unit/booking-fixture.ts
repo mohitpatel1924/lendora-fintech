@@ -1,0 +1,15 @@
+export const validBooking = {
+  fullName: "Demo User",
+  email: "demo@example.com",
+  phone: "9876543210",
+  businessName: "Demo Retail Store",
+  businessType: "Retail Shop",
+  city: "Vadodara",
+  businessDuration: "2 to 5 years",
+  monthlyRevenue: "₹50,000 - ₹1,00,000",
+  loanProduct: "working-capital",
+  loanAmount: 250000,
+  tenure: 24,
+  purpose: "Purchase additional inventory for business expansion.",
+  consent: true,
+};

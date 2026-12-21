@@ -1,3 +1,4 @@
+import { reserveConfirmation } from "@/lib/server/booking-guard";
 import { Resend } from "resend";
 import { bookingConfirmationTemplate } from "@/lib/email/booking-confirmation";
 
@@ -19,6 +20,7 @@ export async function sendBookingConfirmation(
   }
 
   try {
+    if (!(await reserveConfirmation(booking.email))) return false;
     const resend = new Resend(apiKey);
 
     const { data, error } = await resend.emails.send(

@@ -4,10 +4,12 @@ import { bookingSchema } from "@/lib/validations/booking";
 import { createBooking } from "@/services/server/booking.service";
 import { IdempotencyConflictError } from "@/lib/server/idempotency";
 
+import { bookingRetryAfter, BodyTooLarge, readBooking } from "@/lib/server/booking-guard";
+
 export async function POST(request: Request) {
   const contentType = request.headers.get("content-type");
 
-  if (!contentType?.includes("application/json")) {
+  if (contentType?.split(";")[0].trim().toLowerCase() !== "application/json") {
     return NextResponse.json(
       {
         success: false,
@@ -20,8 +22,14 @@ export async function POST(request: Request) {
   let body: unknown;
 
   try {
-    body = await request.json();
-  } catch {
+    body = await readBooking(request);
+  } catch (error) {
+    if (error instanceof BodyTooLarge) {
+      return NextResponse.json(
+        { success: false, message: "Request exceeds 16 KiB" },
+        { status: 413 }
+      );
+    }
     return NextResponse.json(
       {
         success: false,
@@ -31,7 +39,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const result = bookingSchema.safeParse(body);
+  const result = bookingSchema.strict().safeParse(body);
 
   if (!result.success) {
     return NextResponse.json(
@@ -55,6 +63,21 @@ export async function POST(request: Request) {
         message: "A valid idempotency key is required",
       },
       { status: 400 }
+    );
+  }
+
+  try {
+    const retryAfter = await bookingRetryAfter(request.headers);
+    if (retryAfter) {
+      return NextResponse.json(
+        { success: false, message: "Too many requests. Please try again later." },
+        { status: 429, headers: { "Retry-After": String(retryAfter) } }
+      );
+    }
+  } catch {
+    return NextResponse.json(
+      { success: false, message: "Temporarily unavailable. Please try again later." },
+      { status: 503, headers: { "Retry-After": "60" } }
     );
   }
 
@@ -87,10 +110,7 @@ export async function POST(request: Request) {
       );
     }
 
-    console.error(
-      "Booking creation failed:",
-      error instanceof Error ? error.name : "Unknown error"
-    );
+    console.error("Booking creation failed");
 
     return NextResponse.json(
       {

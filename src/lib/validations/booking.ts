@@ -8,9 +8,13 @@ import {
   bookingLimits,
 } from "@/config/booking";
 
+const textField = z.string().refine(
+  (value) => !value.includes("\0"),
+  "Invalid character"
+);
+
 export const personalDetailsSchema = z.object({
-  fullName: z
-    .string()
+  fullName: textField
     .trim()
     .min(2, "Please enter your full name")
     .max(80, "Name is too long")
@@ -19,14 +23,12 @@ export const personalDetailsSchema = z.object({
       "Please enter a valid name"
     ),
 
-  email: z
-    .string()
+  email: textField
     .trim()
     .email("Please enter a valid email address")
     .max(254),
 
-  phone: z
-    .string()
+  phone: textField
     .trim()
     .regex(
       /^[6-9]\d{9}$/,
@@ -35,8 +37,7 @@ export const personalDetailsSchema = z.object({
 });
 
 export const businessDetailsSchema = z.object({
-  businessName: z
-    .string()
+  businessName: textField
     .trim()
     .min(2, "Please enter your business name")
     .max(100, "Business name is too long"),
@@ -45,8 +46,7 @@ export const businessDetailsSchema = z.object({
     error: "Please select your business type",
   }),
 
-  city: z
-    .string()
+  city: textField
     .trim()
     .min(2, "Please enter your city")
     .max(80, "City name is too long"),
@@ -91,8 +91,7 @@ export const financingDetailsSchema = z.object({
     "Please select a valid repayment duration"
   ),
 
-  purpose: z
-    .string()
+  purpose: textField
     .trim()
     .min(10, "Please describe your financing purpose")
     .max(500, "Maximum 500 characters allowed"),
@@ -105,7 +104,8 @@ export const financingDetailsSchema = z.object({
 
 export const bookingSchema = personalDetailsSchema
   .merge(businessDetailsSchema)
-  .merge(financingDetailsSchema);
+  .merge(financingDetailsSchema)
+  .extend({ website: z.literal("").optional() });
 
 export type BookingFormValues = z.infer<
   typeof bookingSchema

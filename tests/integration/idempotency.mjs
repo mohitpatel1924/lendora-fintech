@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 
-const api = "http://localhost:3000/api/bookings";
+import { test } from "@playwright/test";
+
+const api = "http://127.0.0.1:3317/api/bookings";
 
 const booking = {
   fullName: "Demo User",
@@ -40,7 +42,7 @@ async function submit(data, key) {
   };
 }
 
-async function runTests() {
+test("booking creation, replay, conflict, missing key and concurrent requests", async () => {
   const key = randomUUID();
 
   const first = await submit(booking, key);
@@ -50,8 +52,6 @@ async function runTests() {
   assert.equal(first.body.data.duplicate, false);
 
   console.log("PASS: New booking created");
-  console.log("Reference:", first.body.data.referenceId);
-  console.log("Key:", key);
 
   const duplicate = await submit(booking, key);
 
@@ -107,12 +107,6 @@ async function runTests() {
   assert.equal(references.size, 1);
 
   console.log("PASS: Concurrent duplicate requests prevented");
-  console.log("Concurrent key:", concurrentKey);
 
   console.log("\nAll 5 integration scenarios passed.");
-}
-
-runTests().catch((error) => {
-  console.error("Integration test failed:", error.message);
-  process.exitCode = 1;
 });

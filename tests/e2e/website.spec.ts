@@ -20,6 +20,11 @@ for (const route of publicPages) {
 
     await expect(page.locator("main")).toBeVisible();
     await expect(page).toHaveTitle(/Lendora/i);
+    await expect(page.locator('link[rel="canonical"]')).toHaveJSProperty(
+      "href", new URL(route, page.url()).href
+    );
+    expect(response?.headers()["x-content-type-options"]).toBe("nosniff");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
 
@@ -53,14 +58,20 @@ test("sitemap is available", async ({ request }) => {
   const response = await request.get("/sitemap.xml");
 
   expect(response.ok()).toBe(true);
-  expect(await response.text()).toContain("<urlset");
+  const sitemap = await response.text();
+  const urls = Array.from(sitemap.matchAll(/<loc>(.*?)<\/loc>/g), ([, url]) => new URL(url).href);
+  expect(urls.sort()).toEqual(publicPages.slice(0, 7).map(
+    (route) => new URL(route, response.url()).href
+  ).sort());
 });
 
 test("robots.txt is available", async ({ request }) => {
   const response = await request.get("/robots.txt");
 
   expect(response.ok()).toBe(true);
-  expect(await response.text()).toContain("Sitemap:");
+  const robots = await response.text();
+  expect(robots).toContain("Disallow: /api/");
+  expect(robots).toContain("Sitemap: " + new URL("/sitemap.xml", response.url()).href);
 });
 
 test("invalid booking request is rejected", async ({ request }) => {
@@ -143,4 +154,30 @@ test("theme toggle switches appearance", async ({ page }) => {
   } else {
     await expect(html).toHaveClass(/\bdark\b/);
   }
+});
+
+test("keyboard users can skip navigation", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Skip to main content" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.locator("main")).toBeFocused();
+});
+
+test("API errors are uncached and do not echo submitted fields", async ({ request }) => {
+  const response = await request.post("/api/bookings", {
+    data: { fullName: "Fictional Example", unexpected: true },
+  });
+  expect(response.status()).toBe(400);
+  expect(response.headers()["cache-control"]).toContain("no-store");
+  expect(await response.text()).not.toContain("Fictional Example");
+});
+
+test("calculator renders the chart and responds to keyboard input", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator(".recharts-sector").first()).toBeVisible();
+  const output = page.locator('output[for="loan-amount"]');
+  const previous = await output.innerText();
+  await page.locator("#loan-amount").press("ArrowRight");
+  await expect(output).not.toHaveText(previous);
 });
