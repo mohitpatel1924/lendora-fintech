@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { createMetadata } from "@/lib/seo/metadata";

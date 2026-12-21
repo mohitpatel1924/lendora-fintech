@@ -1,4 +1,3 @@
-import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/shared/page-header";
 import { SearchableFAQ } from "@/components/sections/searchable-faq";

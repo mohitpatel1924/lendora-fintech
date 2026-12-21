@@ -8,7 +8,7 @@ import { EMICalculator } from "@/components/calculator/emi-calculator";
 import { createMetadata } from "@/lib/seo/metadata";
 
 export const metadata = createMetadata({
-  title: "Finance for Growing Businesses",
+  title: "Finance for Growing Businesses | Lendora",
   description:
     "Explore small business financing, working capital, equipment finance and flexible financing enquiries with Lendora.",
   path: "/",
