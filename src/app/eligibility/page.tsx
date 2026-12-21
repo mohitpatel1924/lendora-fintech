@@ -13,12 +13,13 @@ import {
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
 import { CTASection } from "@/components/sections/cta-section";
-
-export const metadata: Metadata = {
-  title: "Loan Eligibility",
+import { createMetadata } from "@/lib/seo/metadata";
+ export const metadata = createMetadata({
+  title: "Business Financing Eligibility",
   description:
-    "Understand the information and documents you may need before submitting a business financing enquiry.",
-};
+    "Understand common business financing requirements and prepare your information before submitting an enquiry.",
+  path: "/eligibility",
+});
 
 const requirements = [
   {

@@ -9,12 +9,13 @@ import {
 
 import { PageHeader } from "@/components/shared/page-header";
 import { Button } from "@/components/ui/button";
-
-export const metadata: Metadata = {
-  title: "Contact Us",
+import { createMetadata } from "@/lib/seo/metadata";
+export const metadata = createMetadata({
+  title: "Contact and Support",
   description:
-    "Find assistance with business financing information and the online enquiry process.",
-};
+    "Find information and support for your Lendora business financing enquiry.",
+  path: "/contact",
+});
 
 const supportOptions = [
   {

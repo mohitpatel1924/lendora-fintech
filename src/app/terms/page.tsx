@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/shared/page-header";
-
-export const metadata: Metadata = {
-  title: "Terms of Use",
-  robots: {
-    index: false,
-    follow: true,
-  },
-};
+import { createMetadata } from "@/lib/seo/metadata";
+export const metadata = createMetadata({
+  title: "Terms and Conditions",
+  description:
+    "Read the demonstration terms and conditions for using Lendora.",
+  path: "/terms",
+  noIndex: true,
+});
 
 export default function TermsPage() {
   return (

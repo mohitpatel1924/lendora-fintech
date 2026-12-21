@@ -10,12 +10,13 @@ import {
 
 import { PageHeader } from "@/components/shared/page-header";
 import { CTASection } from "@/components/sections/cta-section";
-
-export const metadata: Metadata = {
+import { createMetadata } from "@/lib/seo/metadata";
+export const metadata = createMetadata({
   title: "About Us",
   description:
-    "Learn about Lendora and its vision for a simpler digital business financing experience.",
-};
+    "Learn about Lendora's approach to making business financing information accessible to small business owners.",
+  path: "/about",
+});
 
 const values = [
   {

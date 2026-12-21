@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 
 import { PageHeader } from "@/components/shared/page-header";
-
-export const metadata: Metadata = {
-  title: "Privacy Information",
-  robots: {
-    index: false,
-    follow: true,
-  },
-};
+import { createMetadata } from "@/lib/seo/metadata";
+export const metadata = createMetadata({
+  title: "Privacy Policy",
+  description:
+    "Understand how information is handled within the Lendora demonstration application.",
+  path: "/privacy",
+  noIndex: true,
+});
 
 export default function PrivacyPage() {
   return (

@@ -4,12 +4,13 @@ import { Suspense } from "react";
 import { PageHeader } from "@/components/shared/page-header";
 import { BookingEntry } from "@/components/booking/booking-entry";
 import { Skeleton } from "@/components/ui/skeleton";
-
-export const metadata: Metadata = {
+import { createMetadata } from "@/lib/seo/metadata";
+export const metadata = createMetadata({
   title: "Apply for Business Financing",
   description:
-    "Complete a simple three-step business financing enquiry with Lendora.",
-};
+    "Submit your business financing enquiry through Lendora's simple multi-step application form.",
+  path: "/apply",
+});
 
 function BookingSkeleton() {
   return (

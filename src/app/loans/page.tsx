@@ -1,18 +1,19 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
-
+import { createMetadata } from "@/lib/seo/metadata";
 import { Button } from "@/components/ui/button";
 import { LoanProducts } from "@/components/sections/loan-products";
 import { EMICalculator } from "@/components/calculator/emi-calculator";
 import { HowItWorks } from "@/components/sections/how-it-works";
 import { CTASection } from "@/components/sections/cta-section";
 
-export const metadata: Metadata = {
-  title: "Business Loan Products",
+export const metadata = createMetadata({
+  title: "Business Financing Products",
   description:
-    "Explore working capital, business expansion and equipment financing options. Estimate monthly repayments with our EMI calculator.",
-};
+    "Explore working capital, business expansion and equipment financing options for your business.",
+  path: "/loans",
+});
 
 export default function LoansPage() {
   return (

@@ -20,14 +20,57 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
-  title: {
-    default: `${siteConfig.name} | ${siteConfig.tagline}`,
-    template: `%s | ${siteConfig.name}`,
-  },
-  description: siteConfig.description,
-  applicationName: siteConfig.name,
-};
 
+  title: {
+    default: "Lendora | Finance for Growing Businesses",
+    template: "%s | Lendora",
+  },
+
+  description:
+    "Explore business financing options, estimate monthly repayments and submit an online financing enquiry with Lendora.",
+
+  applicationName: "Lendora",
+
+  keywords: [
+    "business financing",
+    "small business finance",
+    "working capital",
+    "business expansion",
+    "equipment finance",
+    "EMI calculator",
+    "business loan enquiry",
+  ],
+
+  authors: [
+    {
+      name: "Lendora",
+    },
+  ],
+
+  openGraph: {
+    title: "Lendora | Finance for Growing Businesses",
+    description:
+      "Explore financing options designed around small business needs.",
+    url: siteConfig.url,
+    siteName: "Lendora",
+    locale: "en_IN",
+    type: "website",
+  },
+
+  twitter: {
+    card: "summary",
+    title: "Lendora | Finance for Growing Businesses",
+    description:
+      "Explore business financing and submit an online enquiry.",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+  },
+
+  category: "Finance",
+};
 export default function RootLayout({
   children,
 }: Readonly<{
