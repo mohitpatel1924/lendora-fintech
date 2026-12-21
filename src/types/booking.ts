@@ -11,12 +11,13 @@ export type BookingField = keyof BookingFormValues;
 export interface BookingResponse {
   success: boolean;
   message: string;
-  data?: {
-    referenceId: string;
-    status: string;
-    submittedAt: string;
-    emailSent: boolean;
-  };
+ data?: {
+  referenceId: string;
+  status: string;
+  submittedAt: string;
+  emailSent: boolean;
+  duplicate: boolean;
+};
 }
 
 export interface BookingError {

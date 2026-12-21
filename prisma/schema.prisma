@@ -15,8 +15,10 @@ enum BookingStatus {
 }
 
 model Booking {
-  id          String @id @default(uuid())
-  referenceId String @unique
+  id                 String  @id @default(uuid())
+  referenceId        String  @unique
+  idempotencyKey     String? @unique
+  requestFingerprint String?
 
   fullName String
   email    String

@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-
 import { bookingSchema } from "@/lib/validations/booking";
 import { createBooking } from "@/services/server/booking.service";
-
-
+import { IdempotencyConflictError } from "@/lib/server/idempotency";
 
 export async function POST(request: Request) {
   const contentType = request.headers.get("content-type");
@@ -46,18 +44,49 @@ export async function POST(request: Request) {
     );
   }
 
+  const key = z.uuid().safeParse(
+    request.headers.get("idempotency-key")
+  );
+
+  if (!key.success) {
+    return NextResponse.json(
+      {
+        success: false,
+        message: "A valid idempotency key is required",
+      },
+      { status: 400 }
+    );
+  }
+
   try {
-    const booking = await createBooking(result.data);
+    const booking = await createBooking(result.data, key.data);
 
     return NextResponse.json(
       {
         success: true,
-        message: "Your enquiry has been submitted successfully",
+        message: booking.duplicate
+          ? "Your enquiry has already been submitted"
+          : "Your enquiry has been submitted successfully",
         data: booking,
       },
-      { status: 201 }
+      {
+        status: booking.duplicate ? 200 : 201,
+        headers: {
+          "Cache-Control": "no-store",
+        },
+      }
     );
   } catch (error) {
+    if (error instanceof IdempotencyConflictError) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: error.message,
+        },
+        { status: 409 }
+      );
+    }
+
     console.error(
       "Booking creation failed:",
       error instanceof Error ? error.name : "Unknown error"
@@ -66,8 +95,7 @@ export async function POST(request: Request) {
     return NextResponse.json(
       {
         success: false,
-        message:
-          "Unable to submit your enquiry. Please try again later.",
+        message: "Unable to submit your enquiry. Please try again later.",
       },
       { status: 500 }
     );
