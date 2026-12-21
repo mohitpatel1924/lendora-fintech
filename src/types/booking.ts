@@ -15,6 +15,7 @@ export interface BookingResponse {
     referenceId: string;
     status: string;
     submittedAt: string;
+    emailSent: boolean;
   };
 }
 
