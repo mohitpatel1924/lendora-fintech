@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum BookingStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  CONTACTED
+  CLOSED
+}
+
+model Booking {
+  id          String @id @default(uuid())
+  referenceId String @unique
+
+  fullName String
+  email    String
+  phone    String
+
+  businessName     String
+  businessType     String
+  city             String
+  businessDuration String
+  monthlyRevenue   String
+
+  loanProduct String
+  loanAmount  Int
+  tenure      Int
+  purpose     String
+
+  consent Boolean
+  status  BookingStatus @default(SUBMITTED)
+
+  emailSentAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([email])
+  @@index([status])
+  @@index([createdAt])
+  @@map("bookings")
+}

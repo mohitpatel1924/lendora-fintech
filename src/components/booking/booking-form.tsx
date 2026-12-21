@@ -1,11 +1,12 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   ShieldCheck,
-  Info,
+  AlertCircle,
+  Loader2,
 } from "lucide-react";
 
 import {
@@ -14,22 +15,21 @@ import {
   useReducedMotion,
 } from "motion/react";
 
-import {
-  FormProvider,
-  useForm,
-} from "react-hook-form";
-
+import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
 
 import { BookingProgress } from "./booking-progress";
 import { PersonalDetails } from "./personal-details";
 import { BusinessDetails } from "./business-details";
 import { FinancingDetails } from "./financing-details";
 import { ApplicationReview } from "./application-review";
+import { BookingSuccess } from "./booking-success";
 
 import { bookingSchema } from "@/lib/validations/booking";
 import { bookingLimits } from "@/config/booking";
+import { useBooking, getBookingError } from "@/hooks/use-booking";
 
 import {
   stepFields,
@@ -42,16 +42,27 @@ interface BookingFormProps {
   initialAmount?: number;
 }
 
+interface BookingConfirmation {
+  referenceId: string;
+  submittedAt: string;
+}
+
 export function BookingForm({
   initialProduct,
   initialAmount,
 }: BookingFormProps) {
   const [step, setStep] = useState<BookingStep>(1);
   const [direction, setDirection] = useState(1);
-  const [previewReady, setPreviewReady] = useState(false);
+  const [submissionError, setSubmissionError] = useState("");
+  const [confirmation, setConfirmation] =
+    useState<BookingConfirmation | null>(null);
 
   const reduceMotion = useReducedMotion();
   const formRef = useRef<HTMLDivElement>(null);
+  const successRef = useRef<HTMLDivElement>(null);
+  const submissionLock = useRef(false);
+
+  const booking = useBooking();
 
   const methods = useForm<BookingFormValues>({
     resolver: zodResolver(bookingSchema),
@@ -64,8 +75,7 @@ export function BookingForm({
       businessName: "",
       city: "",
       loanProduct: initialProduct ?? "working-capital",
-      loanAmount:
-        initialAmount ?? bookingLimits.defaultAmount,
+      loanAmount: initialAmount ?? bookingLimits.defaultAmount,
       tenure: bookingLimits.defaultTenure,
       purpose: "",
       consent: false,
@@ -75,13 +85,29 @@ export function BookingForm({
   const {
     trigger,
     handleSubmit,
+    reset,
     formState: { isSubmitting },
   } = methods;
 
+  const isProcessing = isSubmitting || booking.isPending;
+
+  useEffect(() => {
+    if (confirmation) {
+      successRef.current?.focus({ preventScroll: true });
+
+      successRef.current?.scrollIntoView({
+        behavior: reduceMotion ? "instant" : "smooth",
+        block: "start",
+      });
+    }
+  }, [confirmation, reduceMotion]);
+
   function changeStep(nextStep: BookingStep) {
+    if (submissionLock.current) return;
+
     setDirection(nextStep >= step ? 1 : -1);
     setStep(nextStep);
-    setPreviewReady(false);
+    setSubmissionError("");
 
     formRef.current?.focus({
       preventScroll: true,
@@ -94,6 +120,8 @@ export function BookingForm({
   }
 
   async function nextStep() {
+    if (isProcessing) return;
+
     const valid = await trigger(stepFields[step], {
       shouldFocus: true,
     });
@@ -105,12 +133,64 @@ export function BookingForm({
   }
 
   function previousStep() {
+    if (isProcessing) return;
+
     if (step === 3) changeStep(2);
     if (step === 2) changeStep(1);
   }
 
-  function onSubmit() {
-    setPreviewReady(true);
+  async function onSubmit(data: BookingFormValues) {
+    if (submissionLock.current) return;
+
+    submissionLock.current = true;
+    setSubmissionError("");
+
+    try {
+      const response = await booking.mutateAsync(data);
+
+      if (!response.success || !response.data) {
+        throw new Error("Submission could not be confirmed");
+      }
+
+      setConfirmation({
+        referenceId: response.data.referenceId,
+        submittedAt: response.data.submittedAt,
+      });
+
+      toast.success("Enquiry submitted successfully");
+    } catch (error) {
+      const message = getBookingError(error);
+
+      setSubmissionError(message);
+      toast.error(message);
+    } finally {
+      submissionLock.current = false;
+    }
+  }
+
+  function startNewBooking() {
+    reset();
+    booking.reset();
+    setConfirmation(null);
+    setSubmissionError("");
+    setDirection(1);
+    setStep(1);
+  }
+
+  if (confirmation) {
+    return (
+      <div
+        ref={successRef}
+        tabIndex={-1}
+        className="scroll-mt-28 outline-none"
+      >
+        <BookingSuccess
+          referenceId={confirmation.referenceId}
+          submittedAt={confirmation.submittedAt}
+          onNewBooking={startNewBooking}
+        />
+      </div>
+    );
   }
 
   return (
@@ -127,10 +207,16 @@ export function BookingForm({
         <FormProvider {...methods}>
           <form
             noValidate
-            onChange={() => setPreviewReady(false)}
+            aria-busy={isProcessing}
+            onChange={() => setSubmissionError("")}
             onSubmit={(event) => {
+              event.preventDefault();
+
+              if (isProcessing || submissionLock.current) {
+                return;
+              }
+
               if (step !== 3) {
-                event.preventDefault();
                 void nextStep();
                 return;
               }
@@ -138,8 +224,6 @@ export function BookingForm({
               void handleSubmit(
                 onSubmit,
                 (errors) => {
-                  setPreviewReady(false);
-
                   const invalidStep = (
                     [1, 2, 3] as const
                   ).find((item) =>
@@ -148,70 +232,88 @@ export function BookingForm({
                     )
                   );
 
-                  if (
-                    invalidStep &&
-                    invalidStep !== step
-                  ) {
+                  if (invalidStep && invalidStep !== step) {
                     changeStep(invalidStep);
                   }
                 }
               )(event);
             }}
           >
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={step}
-                initial={{
-                  opacity: reduceMotion ? 1 : 0,
-                  x: reduceMotion ? 0 : direction * 24,
-                }}
-                animate={{
-                  opacity: 1,
-                  x: 0,
-                }}
-                exit={{
-                  opacity: reduceMotion ? 1 : 0,
-                  x: reduceMotion ? 0 : direction * -24,
-                }}
-                transition={{
-                  duration: reduceMotion ? 0 : 0.2,
-                }}
-              >
-                {step === 1 && <PersonalDetails />}
+            <fieldset
+              disabled={isProcessing}
+              className="min-w-0 border-0 p-0"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={step}
+                  initial={{
+                    opacity: reduceMotion ? 1 : 0,
+                    x: reduceMotion ? 0 : direction * 24,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    x: 0,
+                  }}
+                  exit={{
+                    opacity: reduceMotion ? 1 : 0,
+                    x: reduceMotion ? 0 : direction * -24,
+                  }}
+                  transition={{
+                    duration: reduceMotion ? 0 : 0.2,
+                  }}
+                >
+                  {step === 1 && <PersonalDetails />}
 
-                {step === 2 && <BusinessDetails />}
+                  {step === 2 && <BusinessDetails />}
 
-                {step === 3 && (
-                  <div className="space-y-10">
-                    <FinancingDetails />
+                  {step === 3 && (
+                    <div className="space-y-10">
+                      <FinancingDetails />
 
-                    <ApplicationReview
-                      onEdit={changeStep}
-                    />
-                  </div>
-                )}
-              </motion.div>
-            </AnimatePresence>
+                      <ApplicationReview
+                        onEdit={changeStep}
+                      />
+                    </div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </fieldset>
 
-            {previewReady && (
+            {submissionError && (
               <div
-                role="status"
-                className="mt-8 flex items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4"
+                role="alert"
+                className="mt-8 flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 p-4"
               >
-                <Info className="mt-0.5 size-5 shrink-0 text-primary" />
+                <AlertCircle className="mt-0.5 size-5 shrink-0 text-destructive" />
 
                 <div>
-                  <p className="text-sm font-semibold">
-                    Your enquiry is ready
+                  <p className="text-sm font-semibold text-destructive">
+                    Submission could not be confirmed
                   </p>
 
                   <p className="mt-1 text-sm leading-6 text-muted-foreground">
-                    All fields have passed validation.
-                    This is a demonstration preview.
-                    No enquiry has been submitted or
-                    stored.
+                    {submissionError}
+                  </p>
+
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Your form details have been preserved.
+                    If the connection failed, verify whether
+                    the enquiry was received before submitting again.
                   </p>
                 </div>
+              </div>
+            )}
+
+            {isProcessing && (
+              <div
+                role="status"
+                className="mt-8 flex items-center gap-3 rounded-xl border bg-muted/40 p-4"
+              >
+                <Loader2 className="size-5 motion-safe:animate-spin text-primary" />
+
+                <p className="text-sm text-muted-foreground">
+                  Submitting your financing enquiry...
+                </p>
               </div>
             )}
 
@@ -220,7 +322,7 @@ export function BookingForm({
                 type="button"
                 variant="outline"
                 size="lg"
-                disabled={step === 1 || isSubmitting}
+                disabled={step === 1 || isProcessing}
                 onClick={previousStep}
                 className="h-12 rounded-xl"
               >
@@ -231,14 +333,23 @@ export function BookingForm({
               <Button
                 type="submit"
                 size="lg"
-                disabled={isSubmitting}
+                disabled={isProcessing}
                 className="h-12 rounded-xl"
               >
-                {step === 3
-                  ? "Validate Enquiry"
-                  : "Continue"}
+                {isProcessing ? (
+                  <>
+                    <Loader2 className="size-4 motion-safe:animate-spin" />
+                    Submitting...
+                  </>
+                ) : (
+                  <>
+                    {step === 3
+                      ? "Submit Enquiry"
+                      : "Continue"}
 
-                <ArrowRight className="size-4" />
+                    <ArrowRight className="size-4" />
+                  </>
+                )}
               </Button>
             </div>
           </form>

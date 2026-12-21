@@ -61,6 +61,7 @@ export function Navbar() {
           <Button
             className="brand-shadow hidden rounded-xl lg:inline-flex"
             size="lg"
+            nativeButton={false}
             render={<Link href="/apply" />}
           >
             Apply Now

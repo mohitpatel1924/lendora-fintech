@@ -57,6 +57,7 @@ export function Footer() {
             <Button
               variant="outline"
               className="mt-6"
+              nativeButton={false}
               render={<Link href="/contact" />}
             >
               <Mail className="size-4" />
